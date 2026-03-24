@@ -1,43 +1,161 @@
-<!DOCTYPE html><html>
+<!DOCTYPE html>
+<html>
 <head>
-  <title>Jogo Completo</title>
+  <title>Jogo Clicker</title>
   <style>
     body { background:#111; color:white; font-family:Arial; text-align:center; }
-    button { padding:10px; margin:5px; border-radius:8px; border:none; }
+    button { padding:10px; margin:5px; border-radius:8px; border:none; cursor:pointer; }
   </style>
 </head>
-<body><h1>💰 Pontos: <span id="pontos">0</span></h1><h2>👆 Click</h2>
-<button onclick="clicar()">Clicar</button><h2>🌳 Floresta</h2>
+
+<body>
+
+<h1>💰 Pontos: <span id="pontos">0</span></h1>
+
+<h2>👆 Click</h2>
+<button onclick="clicar()">Clicar</button>
+
+<h2>🌳 Floresta</h2>
 <button onclick="liberarFloresta()">Liberar (3000)</button>
 <button onclick="gerarArvore()">Nova Árvore</button>
 <button onclick="baterArvore()">Bater</button>
+
 <p>Árvore: <span id="arvoreNome">Nenhuma</span></p>
-<p>Vida: <span id="vidaArvore">0</span></p><h2>🪓 Machados</h2>
-<button onclick="comprarMachado('madeira')">Madeira</button>
-<button onclick="comprarMachado('pedra')">Pedra</button>
-<button onclick="comprarMachado('ferro')">Ferro</button>
-<p>Atual: <span id="machado">Mão</span></p><h2>⛏️ Mina</h2>
+<p>Vida: <span id="vidaArvore">0</span></p>
+
+<h2>🪓 Machados</h2>
+<button onclick="comprarMachado('madeira')">Madeira (10)</button>
+<button onclick="comprarMachado('pedra')">Pedra (50)</button>
+<button onclick="comprarMachado('ferro')">Ferro (200)</button>
+
+<p>Atual: <span id="machado">Mão</span></p>
+
+<h2>⛏️ Mina</h2>
 <button onclick="irMina()">Liberar Mina (10 madeira)</button>
 <button onclick="minerar()">Minerar</button>
-<p>Madeira: <span id="madeira">0</span></p><script>
-let pontos=0;
-let atk=1;
-let atkMadeira=1;
-let madeira=0;
-let floresta=false;
-let mina=false;
 
-function atualizar(){document.getElementById('pontos').innerText=pontos;document.getElementById('madeira').innerText=madeira;}
+<p>Madeira: <span id="madeira">0</span></p>
 
-function clicar(){pontos+=atk;atualizar();}
+<script>
+let pontos = 0;
+let atk = 1;
+let atkMadeira = 1;
+let madeira = 0;
+let floresta = false;
+let mina = false;
 
-function liberarFloresta(){if(pontos>=3000){pontos-=3000;floresta=true;alert('Floresta liberada');atualizar();}else alert('Precisa de 3000');}
+function atualizar(){
+  document.getElementById('pontos').innerText = pontos;
+  document.getElementById('madeira').innerText = madeira;
+}
 
-const arvores=[{nome:'Carvalho',def:10,recompensa:3500},{nome:'Cajueiro',def:7000,recompensa:100000}];
-let arvoreAtual=null;let vidaArvore=0;
+// CLICK
+function clicar(){
+  pontos += atk;
+  atualizar();
+}
 
-function gerarArvore(){if(!floresta){alert('Floresta bloqueada');return;}let i=Math.floor(Math.random()*arvores.length);arvoreAtual=arvores[i];vidaArvore=arvoreAtual.def;document.getElementById('arvoreNome').innerText=arvoreAtual.nome;document.getElementById('vidaArvore').innerText=vidaArvore;}
+// FLORESTA
+function liberarFloresta(){
+  if(pontos >= 3000){
+    pontos -= 3000;
+    floresta = true;
+    alert('Floresta liberada!');
+    atualizar();
+  } else {
+    alert('Precisa de 3000 pontos');
+  }
+}
 
-function baterArvore(){if(!arvoreAtual)return;vidaArvore-=atkMadeira;if(vidaArvore<=0){pontos+=arvoreAtual.recompensa;madeira+=5;gerarArvore();}document.getElementById('vidaArvore').innerText=vidaArvore;atualizar();}
+// ÁRVORES
+const arvores = [
+  {nome:'Carvalho', def:10, recompensa:350},
+  {nome:'Cajueiro', def:50, recompensa:1000}
+];
 
-const machados={madeira:{atk:2,preco:10,nome:'Madeira'},pedra:{atk:5,pre
+let arvoreAtual = null;
+let vidaArvore = 0;
+
+function gerarArvore(){
+  if(!floresta){
+    alert('Floresta bloqueada');
+    return;
+  }
+
+  let i = Math.floor(Math.random() * arvores.length);
+  arvoreAtual = arvores[i];
+  vidaArvore = arvoreAtual.def;
+
+  document.getElementById('arvoreNome').innerText = arvoreAtual.nome;
+  document.getElementById('vidaArvore').innerText = vidaArvore;
+}
+
+function baterArvore(){
+  if(!arvoreAtual) return;
+
+  vidaArvore -= atkMadeira;
+
+  if(vidaArvore <= 0){
+    pontos += arvoreAtual.recompensa;
+    madeira += 5;
+    gerarArvore();
+  }
+
+  document.getElementById('vidaArvore').innerText = vidaArvore;
+  atualizar();
+}
+
+// MACHADOS
+const machados = {
+  madeira: {atk:2, preco:10, nome:'Madeira'},
+  pedra: {atk:5, preco:50, nome:'Pedra'},
+  ferro: {atk:10, preco:200, nome:'Ferro'}
+};
+
+function comprarMachado(tipo){
+  let m = machados[tipo];
+
+  if(madeira >= m.preco){
+    madeira -= m.preco;
+    atkMadeira = m.atk;
+    document.getElementById('machado').innerText = m.nome;
+    atualizar();
+  } else {
+    alert('Sem madeira suficiente');
+  }
+}
+
+// MINA
+function irMina(){
+  if(madeira >= 10){
+    madeira -= 10;
+    mina = true;
+    alert('Mina liberada!');
+    atualizar();
+  } else {
+    alert('Precisa de 10 madeira');
+  }
+}
+
+function minerar(){
+  if(!mina){
+    alert('Mina bloqueada');
+    return;
+  }
+
+  pontos += 50;
+  atualizar();
+}
+</script>
+
+<!-- SERVICE WORKER -->
+<script>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("Service Worker registrado"))
+      .catch((err) => console.log("Erro:", err));
+  }
+</script>
+
+</body>
+</html>
