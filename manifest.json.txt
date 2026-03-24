@@ -1,0 +1,22 @@
+{
+  "name": "Clicker Universe",
+  "short_name": "ClickerU",
+  "description": "Um jogo incremental onde você cria e expande seu próprio universo com cliques!",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0a0a1a",
+  "theme_color": "#1a1aff",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
